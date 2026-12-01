@@ -160,7 +160,7 @@ form{grid-template-columns:1fr}
 <div class="quote-wrap">
 <h2>Let's find the right coverage.</h2>
 <p>Tell us a little about what you're looking for. Our agency can follow up with you.</p>
-<form id="quoteForm">
+<form id="quoteForm" action="https://formspree.io/f/mppdgboa" method="POST">
 <label>First name
 <input name="first" required autocomplete="given-name">
 </label>
@@ -220,21 +220,36 @@ Insurance availability is subject to applicable state licensing, carrier appoint
 </footer>
 
 <script>
-document.getElementById('quoteForm').addEventListener('submit',function(e){
-e.preventDefault();
-const data=new FormData(this);
-const subject=encodeURIComponent('Surebase Insurance Quote Inquiry - '+data.get('insurance'));
-const body=encodeURIComponent(
-'Name: '+data.get('first')+' '+data.get('last')+
-'\nEmail: '+data.get('email')+
-'\nPhone: '+data.get('phone')+
-'\nInsurance: '+data.get('insurance')+
-'\nState: '+data.get('state')+
-'\nMessage: '+data.get('message')
-);
-window.location.href='mailto:surebase.agency@yahoo.com?subject='+subject+'&body='+body;
+const quoteForm = document.getElementById('quoteForm');
+const submitButton = quoteForm.querySelector('button[type="submit"]');
+const quoteStatus = document.createElement('p');
+quoteStatus.setAttribute('role', 'status');
+quoteForm.after(quoteStatus);
+
+quoteForm.addEventListener('submit', async function (event) {
+  event.preventDefault();
+  submitButton.disabled = true;
+  quoteStatus.textContent = 'Sending your quote request…';
+
+  try {
+    const response = await fetch(quoteForm.action, {
+      method: 'POST',
+      body: new FormData(quoteForm),
+      headers: { Accept: 'application/json' }
+    });
+
+    if (!response.ok) {
+      throw new Error('Submission failed');
+    }
+
+    quoteForm.reset();
+    quoteStatus.textContent = 'Thank you! We received your quote request.';
+  } catch {
+    quoteStatus.textContent = 'We couldn’t send your request. Please try again.';
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 </script>
-
 </body>
 </html>
